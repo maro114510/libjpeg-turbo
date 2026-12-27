@@ -1236,8 +1236,15 @@ _jinit_2pass_quantizer(j_decompress_ptr cinfo)
   cquantize->fserrors = NULL;   /* flag optional arrays not allocated */
   cquantize->error_limiter = NULL;
 
-  /* Make sure jdmaster didn't give me a case I can't handle */
+  /* Make sure jdmaster didn't give me a case I can't handle.  The
+   * 2-pass quantizer (which is also used for external colormaps) weights
+   * color distances by RGB component order, so it only supports RGB
+   * output color spaces.  Non-RGB output color spaces, such as YCbCr and
+   * UNKNOWN, must use the 1-pass quantizer instead.
+   */
   if (cinfo->out_color_components != 3 ||
+      cinfo->out_color_space == JCS_YCbCr ||
+      cinfo->out_color_space == JCS_UNKNOWN ||
       cinfo->out_color_space == JCS_RGB565 || cinfo->master->lossless)
     ERREXIT(cinfo, JERR_NOTIMPL);
 
